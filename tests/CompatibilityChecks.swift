@@ -44,19 +44,33 @@ func pumpUntil(_ condition: () -> Bool) {
         check(!TargetPolicy.acceptsKeyboard(role: "AXTextArea", subrole: "", enabled: true, editable: false), "readonly refused")
         check(!TargetPolicy.acceptsKeyboard(role: "AXTextArea", subrole: "", enabled: false, editable: true), "disabled refused")
     }
+    /// Sound that is more than a day old goes; what is newer, still waits or belongs to the texts stays (B45).
     static func delivery(_ root: URL) throws {
-        let files = try SessionFiles(project: root)
-        try Data([7,8,9]).write(to: files.audio)
-        let recovery = RecoveryFiles()
-        recovery.hold(files)
-        check(FileManager.default.fileExists(atPath: files.audio.path), "audio available until delivery")
-        check(recovery.delivered() && !FileManager.default.fileExists(atPath: files.directory.path), "confirmed delivery disposes temporary audio")
-        let uncertain = try SessionFiles(project: root)
-        try Data([1,2,3]).write(to: uncertain.audio)
-        try "Complete synthetische tekst.".write(to: uncertain.output.appendingPathExtension("txt"), atomically: true, encoding: .utf8)
-        recovery.hold(uncertain); recovery.keep(); recovery.cancel()
-        check(FileManager.default.fileExists(atPath: uncertain.audio.path), "uncertain write retains audio")
-        check(FileManager.default.fileExists(atPath: uncertain.output.appendingPathExtension("txt").path), "uncertain write retains complete transcript")
+        let runtime = root.appendingPathComponent("runtime"), old = Date(timeIntervalSinceNow: -25 * 3600)
+        func place(_ path: String, _ date: Date? = nil) throws {
+            let file = runtime.appendingPathComponent(path)
+            try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data([1, 2, 3]).write(to: file)
+            guard let date = date else { return }
+            try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: file.path)
+            guard file.deletingLastPathComponent().lastPathComponent.count > 15 else { return }   // a folder of one recording
+            try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: file.deletingLastPathComponent().path)
+        }
+        let session = UUID().uuidString, fresh = UUID().uuidString, busy = UUID().uuidString
+        let gone = [session + "/audio.wav", "telefoon/klaar/a.wav", "telefoon/klaar/a.txt", "telefoon/verwerken/b.txt",
+                    "telefoon/ontvangst/aaaaaaaaaaaaaaaaaaaa/00000.pcm"]
+        let oldButKept = ["dictaten.jsonl", "laatste-transcriptie.txt", "andere-map-met-lange-naam/x.wav", "telefoon/inbox/c.wav", "telefoon/verwerken/d.wav"]
+        let new = [fresh + "/audio.wav", "telefoon/klaar/e.wav", "telefoon/ontvangst/bbbbbbbbbbbbbbbbbbbb/00000.pcm"]
+        for path in gone + oldButKept { try place(path, old) }
+        for path in new { try place(path) }
+        try place(busy + "/audio.wav", old)
+        try Data([4]).write(to: runtime.appendingPathComponent(busy + "/transcript.txt"))
+        KeptAudio.removeOld(in: root)
+        func exists(_ path: String) -> Bool { FileManager.default.fileExists(atPath: runtime.appendingPathComponent(path).path) }
+        for path in gone { check(!exists(path), "removed after a day: " + path) }
+        check(!exists(session), "folder of an old recording removed too")
+        for path in oldButKept + new + [busy + "/audio.wav"] { check(exists(path), "kept: " + path) }
+        KeptAudio.removeOld(in: root.appendingPathComponent("does not exist"))
     }
     static func retain(_ root: URL) throws {
         let retained = try SessionFiles(project: root)

@@ -11,7 +11,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = ['Domain', 'Interface', 'AppFolder', 'AppIdentity', 'Shortcut', 'SpeechLanguage', 'WhisperRunner', 'WhisperModels', 'Preferences', 'History']
+SOURCES = ['Domain', 'Interface', 'AppFolder', 'AppIdentity', 'Shortcut', 'SpeechLanguage', 'WhisperRunner', 'WhisperModels', 'Preferences', 'History', 'AppMenu']
 TEXT = r'"((?:[^"\\]|\\.)*)"'
 PLACEHOLDER = r'%(?:ld|@)'
 

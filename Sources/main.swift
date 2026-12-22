@@ -12,8 +12,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     private var item: NSStatusItem?
     private var settings: SettingsWindow?
     private var intro: IntroWindow?
+    private var cleaning: Timer?
     func applicationDidFinishLaunching(_ notification: Notification) {
         AppFolder.prepare()
+        KeptAudio.removeOld()
+        cleaning = Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { _ in KeptAudio.removeOld() }
         let preferences = PreferenceStore()
         Interface.use(preferences.values.interface)
         Shortcut.current = preferences.values.shortcut ?? .standard
@@ -67,10 +70,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             .init(title: L("Dictate / stop"), action: #selector(toggle), key: Shortcut.current.menuKey, modifiers: Shortcut.current.menuModifiers),
             .init(title: L("Copy last dictation"), action: #selector(copyLast), key: "c"),
             .init(title: L("Earlier dictations…"), action: #selector(openHistory), key: "y"),
-            .line,
-            .init(title: L("Sponsor %@ on GitHub", name), action: #selector(openAbout),
-                  notes: [L("%@ is free and open source", name), L("Your support matters")]),
-            .line,
+            .line
+        ] + AppMenu.sponsor(shown: Sponsor.shown, name: name, action: #selector(openAbout)) + [
             .init(title: L("Show dictation strip"), action: #selector(show)),
             .init(title: L("Pair phone…"), action: #selector(pairPhone)),
             .init(title: L("Settings…"), action: #selector(openSettings), key: ","),

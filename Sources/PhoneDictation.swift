@@ -4,8 +4,8 @@
 // Connects to: PhoneInbox.swift, PhoneRecognition.swift, PhoneNotice.swift, SpeedLog.swift and Controller.swift (busy
 //              state, language, latest transcript); created in main.swift.
 // Phase: 12 — recognition during speech 2026-12-22 (phase 10 base 2026-12-16).
-// Decisions: B23/B26; waits while local dictation is busy; the newest result replaces an unread older one, which
-//            stays on disk in klaar/; the pasteboard is written only on the user's click (B06/B21).
+// Decisions: B23/B26/B45; waits while local dictation is busy; the newest result replaces an unread older one, which
+//            stays in klaar/ for a day; the pasteboard is written only on the user's click (B06/B21).
 import AppKit
 
 final class PhoneDictation {
@@ -14,7 +14,8 @@ final class PhoneDictation {
     private let notice: PhoneNotice
     private let isBusy: () -> Bool
     private let language: () -> SpeechLanguage
-    private let adopt: (_ text: String, _ model: String?) -> Void
+    /// True once the text is safely on disk.
+    private let adopt: (_ text: String, _ model: String?) -> Bool
     private let screen: () -> NSScreen?
     private var working: PhoneRecording?
     private var shown: PhoneRecording?
@@ -24,7 +25,7 @@ final class PhoneDictation {
     private var speed = SpeedLog()
 
     init(inbox: PhoneInbox = PhoneInbox(), isBusy: @escaping () -> Bool, language: @escaping () -> SpeechLanguage,
-         adopt: @escaping (_ text: String, _ model: String?) -> Void, strip: NSWindow) {
+         adopt: @escaping (_ text: String, _ model: String?) -> Bool, strip: NSWindow) {
         self.inbox = inbox; recognition = PhoneRecognition(inbox: inbox); self.isBusy = isBusy; self.language = language
         self.adopt = adopt; notice = PhoneNotice(below: strip)
         screen = { [weak strip] in strip?.screen ?? NSScreen.main }
@@ -71,9 +72,12 @@ final class PhoneDictation {
     }
     private func present(_ recording: PhoneRecording, text: String, model: String? = nil) {
         replaceShown(with: recording, text: text)
-        adopt(text, model)
+        let saved = adopt(text, model)
         let words = text.split(whereSeparator: \.isWhitespace).count
         notice.show(.ready(text), meta: meta(recording), info: language().name + " · " + L("%ld words", words), on: screen())
+        guard saved else { return }
+        do { try inbox.removeAudio(recording) }   // after the notice, which shows its length
+        catch { parked.append(recording); NSLog("Telefoonopname kon niet worden gewist; ze blijft in verwerken/.") }
     }
     private func replaceShown(with recording: PhoneRecording, text: String?) {
         if let old = shown, old != recording { archive(old) }
@@ -88,7 +92,10 @@ final class PhoneDictation {
     }
     private func closeShown() { dismissShown() }
     private func dismissShown() {
-        if let recording = shown { archive(recording) }
+        if let recording = shown {
+            if shownText != nil { try? inbox.removeText(recording) }
+            archive(recording)
+        }
         shown = nil; shownText = nil
         if let current = working {
             notice.show(.recognising, meta: meta(current), info: language().name, on: screen())

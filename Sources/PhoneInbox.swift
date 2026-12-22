@@ -1,10 +1,10 @@
 // --- Module Summary ---
 // What: File queue for phone recordings: see one coming in, take the oldest WAV from runtime/telefoon/inbox, keep it in
-//       verwerken/ while it is recognised or shown, and move it with its text to klaar/ when handled.
+//       verwerken/ until it is recognised, and move what failed or was not read to klaar/.
 // Connects to: scripts/telefoon_ontvanger.py (writes ontvangst/ and inbox/), PhoneDictation.swift, PhoneRecognition.swift
 //              and tests/PhoneChecks.swift.
 // Phase: 12 — recordings that are coming in 2026-12-22 (phase 10 base 2026-12-16).
-// Decisions: B23/B26; the app never deletes a recording; file names start with the arrival time, so name order is age order.
+// Decisions: B23/B26/B45; the sound goes once the text is safe, klaar/ is emptied after a day (KeptAudio.swift); file names start with the arrival time, so name order is age order.
 import Foundation
 
 /// A recording that the phone is still sending; the receiver lets `audio` grow and removes it when complete or cancelled.
@@ -85,7 +85,13 @@ final class PhoneInbox {
         try FileManager.default.moveItem(at: arrived, to: target)
         return PhoneRecording(audio: target)
     }
-    /// Moves audio and text (when present) to klaar/; nothing is deleted.
+    /// The text is safe, so the sound can go; the text file stays until the notice has been handled.
+    func removeAudio(_ recording: PhoneRecording) throws { try FileManager.default.removeItem(at: recording.audio) }
+    /// The user has seen the text; what the app keeps of it is in the list of dictations.
+    func removeText(_ recording: PhoneRecording) throws {
+        if FileManager.default.fileExists(atPath: recording.text.path) { try FileManager.default.removeItem(at: recording.text) }
+    }
+    /// Moves what is left of a recording to klaar/: the sound when it failed, or a text that nobody has read.
     func finish(_ recording: PhoneRecording) throws {
         try prepare(done)
         for source in [recording.audio, recording.text] where FileManager.default.fileExists(atPath: source.path) {

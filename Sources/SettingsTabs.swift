@@ -1,9 +1,9 @@
 // --- Module Summary ---
 // What: The General, Model and About pages of the settings window.
 // Connects to: SettingsWindow.swift, SettingsModel.swift, ShortcutRow.swift, ModelList.swift, ModelAddition.swift, WhisperModels.swift
-//              and AppIdentity.swift.
+//              AppIdentity.swift and Sponsor.swift.
 // Phase: 16 — own shortcut and model 2026-12-22 (phase 14 base 2026-12-22).
-// Decisions: B29/B34; plain macOS controls, and memory use is shown before someone chooses a model.
+// Decisions: B29/B34/B44; plain macOS controls, and memory use is shown before someone chooses a model.
 import SwiftUI
 
 struct GeneralTab: View {
@@ -84,11 +84,15 @@ struct AboutTab: View {
             Text(L("Dictate in every app, with Whisper on your own Mac. Your voice and your text never go to a cloud service."))
                 .multilineTextAlignment(.center).frame(maxWidth: 340)
             Divider().frame(width: 200).padding(.vertical, 6)
-            Text(L("This app is free and open source. If someone made you pay for it, they are not the maker. Your support matters.")).multilineTextAlignment(.center)
-            Button(L("Sponsor this app")) { if let page = AppIdentity.sponsorPage { NSWorkspace.shared.open(page) } }
-                .controlSize(.large).disabled(AppIdentity.sponsorPage == nil)
-            if AppIdentity.sponsorPage == nil { Text(L("The sponsor page is not online yet.")).font(.callout).foregroundStyle(.secondary) }
+            Text(L("This app is free and open source. If someone made you pay for it, they are not the maker.")).multilineTextAlignment(.center)
+            if Sponsor.shown { sponsor }
         }.padding(24).frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+    @ViewBuilder private var sponsor: some View {
+        Text(L("Your support matters"))
+        Button(L("Sponsor this app")) { if let page = AppIdentity.sponsorPage { NSWorkspace.shared.open(page) } }
+            .controlSize(.large).disabled(AppIdentity.sponsorPage == nil)
+        if AppIdentity.sponsorPage == nil { Text(L("The sponsor page is not online yet.")).font(.callout).foregroundStyle(.secondary) }
     }
 }
 struct Note: View {

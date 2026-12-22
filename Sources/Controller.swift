@@ -2,7 +2,7 @@
 // What: Coordinate target selection, audio, local transcription and guarded insertion.
 // Connects to: Delivery, AudioCapture, Recognition, LatestTranscript, History, Preferences, FloatingPanel, HotKey, PhoneDictation and SpeedLog.
 // Phase: 14 — settings and history 2026-12-22 (phase 11 base 2026-12-22).
-// Decisions: B06–B13, B21, B23, B25; cancelled targets never receive a late result; every transcript stays copyable.
+// Decisions: B06–B13, B21, B23, B25, B45; cancelled targets never receive a late result; every transcript stays copyable.
 import AppKit
 import AVFoundation
 import ApplicationServices
@@ -30,7 +30,6 @@ final class Controller {
     private let delivery = Delivery()
     private let latest = LatestTranscript()
     private var files: SessionFiles?
-    private let recovery = RecoveryFiles()
     private var pendingText: String?
     private var generation = 0
     private var speed = SpeedLog()
@@ -50,7 +49,7 @@ final class Controller {
         panel.setCopyAvailable(latest.text != nil)
         hotkey.action = { [weak self] in self?.toggle() }
         hotkey.cancel = { [weak self] in self?.cancel() }
-        audio.failed = { [weak self] in self?.captureFailed(L("The microphone recording was interrupted.") + " " + L("The recording is kept in the folder of this app.")) }
+        audio.failed = { [weak self] in self?.captureFailed(L("The microphone recording was interrupted.") + " " + L("The recording is kept for one day in the folder of this app.")) }
         let registered = hotkey.use(Shortcut.current)
         idle(languageError ?? (registered ? L("Ready. Put the cursor in a field and activate.") :
              L("%@ is already taken. Choose other keys under Settings → General.", Shortcut.current.label)), reveal: languageError != nil || !registered)
@@ -76,11 +75,14 @@ final class Controller {
     /// Phone recordings wait while local dictation is underway (B23).
     var isBusy: Bool { phase != .idle && phase != .pending }
     var language: SpeechLanguage { selectedLanguage }
-    func adoptPhoneTranscript(_ text: String, model: String?) { remember(text, from: .phone, model: model) }
+    func adoptPhoneTranscript(_ text: String, model: String?) -> Bool { remember(text, from: .phone, model: model) }
     func relabel() { panel.relabel(selectedLanguage) }
-    private func remember(_ text: String, from source: Dictation.Source, model: String?) {
-        latest.save(text); history.add(text, from: source, model: model)
+    /// True once the text is safely on disk; only then may the sound go.
+    private func remember(_ text: String, from source: Dictation.Source, model: String?) -> Bool {
+        let saved = latest.save(text)
+        history.add(text, from: source, model: model)
         panel.setCopyAvailable(true)
+        return saved
     }
     func permissions() {
         guard phase == .idle || phase == .pending else { panel.show(); return }
@@ -183,7 +185,7 @@ final class Controller {
                      button: L("One moment…"), active: true, enabled: false)
         do {
             try whisper.finish()
-        } catch { captureFailed(error.localizedDescription + " " + L("The recording is kept in the folder of this app.")) }
+        } catch { captureFailed(error.localizedDescription + " " + L("The recording is kept for one day in the folder of this app.")) }
     }
     private func prepareWhisper(_ session: SessionFiles) throws {
         let run = generation
@@ -211,13 +213,12 @@ final class Controller {
             }
             panel.setNotice(nil)
             speed.transcribed(characters: text.count, live: whisper.live)
-            remember(text, from: .mac, model: whisper.usedModel)
-            recovery.hold(session)
+            if remember(text, from: .mac, model: whisper.usedModel) { session.discard() } else { session.retainForRecovery() }
             pendingText = text
             place(text)
         case .failure(let error):
             target = nil
-            idle(error.localizedDescription + " " + L("The recording is kept in the folder of this app."))
+            idle(error.localizedDescription + " " + L("The recording is kept for one day in the folder of this app."))
         }
     }
     private func place(_ text: String) {
@@ -231,12 +232,10 @@ final class Controller {
         speed.delivered(result, route: delivery.route)
         switch result {
         case .delivered(let message):
-            let cleaned = recovery.delivered()
             pendingText = nil; target = nil
-            idle(cleaned ? message : message + " " + L("Temporary files are still in the folder of this app."), reveal: !cleaned)
+            idle(message, reveal: false)
         case .held(let message): hold(message)
         case .uncertain(let message):
-            recovery.keep()
             pendingText = nil; target = nil
             idle(message + " " + L("You can copy the full text with the copy button."))
         }
@@ -256,7 +255,6 @@ final class Controller {
         if whisper.isRunning { whisper.cancel() }
         else { files?.discard() }
         files = nil
-        if mayHaveTyped { recovery.keep() } else { recovery.cancel() }
         pendingText = nil; target = nil
         idle(mayHaveTyped ? L("Input stopped. Check any text that was already typed.") : message,
              reveal: reveal || mayHaveTyped)
@@ -271,7 +269,6 @@ final class Controller {
         panel.show()
     }
     func shutdown(_ completion: @escaping () -> Void) {
-        recovery.keep()
         cancel()
         guard whisper.isRunning else { DispatchQueue.main.async(execute: completion); return }
         Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { [self] timer in

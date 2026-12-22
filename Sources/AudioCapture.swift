@@ -2,7 +2,7 @@
 // What: Record one bounded PCM WAV and manage only its own temporary files.
 // Connects to: Controller.swift and WhisperRunner.swift; AVFoundation.
 // Phase: 6 — implementation 2026-11-11.
-// Decisions: B17; failed sessions may be retained privately for recovery.
+// Decisions: B17/B45; only a failed session is retained, and KeptAudio.swift removes it after a day.
 import AVFoundation
 import Foundation
 

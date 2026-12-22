@@ -43,6 +43,11 @@ func require(_ condition: Bool, _ label: String) {
         require((try? inbox.finish(first)) != nil, "finish succeeds")
         require(names(inbox.done) == ["20261216-090000-aaaaaaaaaaaa.txt", "20261216-090000-aaaaaaaaaaaa.wav"],
                 "audio and text kept in klaar")
+        require((try? inbox.removeAudio(second)) != nil && names(inbox.working).isEmpty, "sound removed once the text is safe")
+        try? "Nog een".write(to: second.text, atomically: true, encoding: .utf8)
+        require((try? inbox.finish(second)) != nil && names(inbox.done).contains(second.text.lastPathComponent), "unread text waits in klaar")
+        try? "Gelezen".write(to: second.text, atomically: true, encoding: .utf8)
+        require((try? inbox.removeText(second)) != nil && (try? inbox.removeText(second)) != nil && names(inbox.working).isEmpty, "text that was read is gone")
         require(names(inbox.inbox) == [".20261216-080000-cccccccccccc.wav.tmp"], "partial upload left untouched")
         require(PhoneRecording(audio: URL(fileURLWithPath: "/x/opname.wav")).arrival == nil, "foreign name has no clock")
         print("phone queue checks passed")

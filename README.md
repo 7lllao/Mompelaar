@@ -90,9 +90,9 @@ With Tailscale, the name of your Mac ends up in a public list of certificates. T
 - The app only goes online when you click to download a model from
   [Hugging Face](https://huggingface.co/ggerganov/whisper.cpp). It checks the file afterwards.
 - The page for your phone is off until you turn it on, and asks for a key.
-- Recordings are removed after they have been recognised. A recording that failed is kept so nothing is lost. Recordings from your
-  phone are kept too.
-- Your texts, settings and recordings are in `~/Library/Application Support/Mompelaar`. Models are in
+- The sound is deleted as soon as the text is there, also when you record with your phone. If recognition fails, the sound stays for
+  one day, so you do not lose what you said. The app deletes it after that, the next time it is open.
+- Your texts and settings are in `~/Library/Application Support/Mompelaar`. Models are in
   `~/Library/Application Support/whisper.cpp/models`. To remove everything, delete the app and those folders.
 
 ## Build it yourself

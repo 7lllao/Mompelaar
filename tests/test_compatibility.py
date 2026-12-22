@@ -20,7 +20,7 @@ class CompatibilityTests(unittest.TestCase):
         cls.base = Path(cls.temp.name)
         cls.binary = cls.base / 'compatibility'
         sources = ['Domain.swift', 'Interface.swift', 'AppFolder.swift', 'AppIdentity.swift', 'SpeechLanguage.swift', 'WhisperRunner.swift', 'TargetPolicy.swift',
-                   'AudioCapture.swift', 'RecoveryFiles.swift']
+                   'AudioCapture.swift', 'KeptAudio.swift']
         compiled = subprocess.run(['swiftc', '-swift-version', '5', '-module-cache-path', str(ROOT / '.build/module-cache')]
                                   + [str(ROOT / 'Sources' / name) for name in sources]
                                   + [str(ROOT / 'tests/CompatibilityChecks.swift'), '-o', str(cls.binary)],

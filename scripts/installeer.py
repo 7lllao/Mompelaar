@@ -73,11 +73,11 @@ def install(app, applications, previous, running=is_running, sign=sign, check=ve
     return target, kept
 
 
-def main():
+def main(sign=sign):
     with build.one_at_a_time('build'):
         build.build()
     try:
-        target, kept = install(build.ROOT / '.build/Mompelaar.app', APPLICATIONS, build.ROOT / '.build/vorige')
+        target, kept = install(build.ROOT / '.build/Mompelaar.app', APPLICATIONS, build.ROOT / '.build/vorige', sign=sign)
     except (OSError, RuntimeError, subprocess.CalledProcessError) as error:
         print(f'Niet geïnstalleerd: {error}', file=sys.stderr)
         return 1

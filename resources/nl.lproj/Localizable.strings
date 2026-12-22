@@ -206,7 +206,6 @@
 "Tailscale is not connected. Open Tailscale and sign in." = "Tailscale is niet verbonden. Open Tailscale en log in.";
 "Tailscale is not installed on this Mac." = "Tailscale staat niet op deze Mac.";
 "Tailscale is on this Mac" = "Tailscale staat op deze Mac";
-"Temporary files are still in the folder of this app." = "Tijdelijke bestanden staan nog in de map van deze app.";
 "Text inserted blindly in %@. Check the result." = "Tekst blind ingevoegd in %@. Controleer het resultaat.";
 "Text inserted in %@. Check the result." = "Tekst ingevoegd in %@. Controleer het resultaat.";
 "Text inserted in %@. Sending it is up to you." = "Tekst ingevoegd in %@. Versturen doe je zelf.";
@@ -245,7 +244,7 @@
 "The recording is empty or exceeds the WAV size limit. The recording is kept." = "De opname is leeg of overschrijdt de WAV-bestandsgrens. De opname blijft bewaard.";
 "The recording is empty or too large." = "De opname is leeg of te groot.";
 "The recording is incomplete." = "De opname is onvolledig.";
-"The recording is kept in the folder of this app." = "De opname is bewaard in de map van deze app.";
+"The recording is kept for one day in the folder of this app." = "De opname blijft één dag in de map van deze app.";
 "The recording is kept." = "De opname is bewaard.";
 "The settings are unreadable. Choose your dictation language again in the strip." = "De instellingen zijn onleesbaar. Kies opnieuw je dicteertaal in de strook.";
 "The settings could not be saved. Check access to the folder of this app." = "De instellingen konden niet worden bewaard. Controleer de toegang tot de map van deze app.";
@@ -261,7 +260,7 @@
 "Then it cannot look up the name of this Mac. Only Tailscale knows that name. Do these steps on your phone and reload the page after each one." = "Dan kan hij de naam van deze Mac niet opzoeken. Alleen Tailscale kent die naam. Doe deze stappen op je telefoon en laad de pagina na elke stap opnieuw.";
 "There is not enough free space on this Mac." = "Er is niet genoeg vrije ruimte op deze Mac.";
 "They are older than the term you chose. You cannot undo this." = "Ze zijn ouder dan de termijn die je koos. Dit kun je niet ongedaan maken.";
-"This app is free and open source. If someone made you pay for it, they are not the maker. Your support matters." = "Deze app is gratis en open source. Heb je ervoor moeten betalen, dan was dat niet aan de maker. Je steun helpt.";
+"This app is free and open source. If someone made you pay for it, they are not the maker." = "Deze app is gratis en open source. Heb je ervoor moeten betalen, dan was dat niet aan de maker.";
 "This choice is not possible." = "Deze keuze is niet mogelijk.";
 "This field is not accessible. Choose another text field." = "Dit veld is niet toegankelijk. Kies een ander tekstveld.";
 "This file is not a Whisper model in the ggml format." = "Dit bestand is geen Whisper-model in het ggml-formaat.";

@@ -3,7 +3,7 @@
 // Connects to: Preferences.swift, History.swift, WhisperModels.swift and tests/test_settings.py.
 // Phase: 14 — implementation 2026-12-22.
 // Decisions: B29; no real dictations, settings or models.
-import Foundation
+import AppKit
 
 func check(_ condition: Bool, _ name: String) {
     if !condition { fputs("FAILED: \(name)\n", stderr); exit(1) }
@@ -33,6 +33,11 @@ func check(_ condition: Bool, _ name: String) {
         try old.change { $0.speech = "en" }
         let again = PreferenceStore(url: url)
         check(again.values.keepDays == 7 && again.values.speech == "en" && again.values.interface == "nl", "one change keeps the others")
+        func menu(_ shown: Bool) -> [String] {
+            let entries = AppMenu.sponsor(shown: shown, name: "Mompelaar", action: #selector(NSText.copy(_:)))
+            return AppMenu.status(entries, target: NSObject()).items.map(\.title)
+        }
+        check(menu(false).isEmpty && menu(true).count == 2, "the sponsor entry comes with one dividing line")
         var refused = false
         do { try again.change { $0.model = "../../secret.bin" } } catch { refused = true }
         check(refused && PreferenceStore(url: url).values.model == "ggml-large-v3.bin", "model outside the folder")
