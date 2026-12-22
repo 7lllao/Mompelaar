@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<!-- Phone microphone page for Mompelaar (phase 16, B23/B31/B33). Served by the app or by scripts/telefoon_ontvanger.py. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#203c31">
+<title>Mompelaar</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icoon-192.png">
+<style>
+:root{color-scheme:dark;--forest:#203c31;--cream:#eef6e7;--soft:#b6ccbb;--lime:#dcf095;--coral:#ff8756;--coral-ink:#2c2014;--off:#92a899;--warn:#ffb4a8}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--forest);color:var(--cream);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:grid;grid-template-rows:auto 1fr auto;
+padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));overflow:hidden}
+header{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft)}
+header strong{color:var(--cream);font-size:17px;margin-right:auto}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--off)}
+.dot.ja{background:var(--lime)}
+main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+#knop{width:min(210px,58vw);aspect-ratio:1;border-radius:50%;border:0;background:var(--lime);color:var(--forest);display:grid;place-items:center;
+box-shadow:0 0 0 14px #dcf09522,0 10px 24px -8px #000a;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#knop svg{width:42%;height:42%}
+#knop:focus-visible{outline:3px solid var(--cream);outline-offset:8px}
+#knop[data-stand=opnemen]{background:var(--coral);color:var(--coral-ink);box-shadow:0 0 0 14px #ff875630,0 0 0 30px #ff875614}
+#knop[data-stand=bezig],#knop[data-stand=fout]{background:#2f4c3f;color:var(--soft);box-shadow:none}
+#knop[data-stand=opgeslagen]{background:var(--cream)}
+#staat{font-size:20px;font-weight:600}
+#staat.fout{color:var(--warn)}
+#sub{font-size:15px;color:var(--soft);max-width:26ch;margin:0}
+#tijd{font:600 32px/1 ui-monospace,Menlo,monospace}
+#golf{display:flex;gap:3px;height:46px;align-items:center;width:80%}
+#golf i{flex:1;border-radius:6px;background:var(--lime);height:8%}
+footer{display:flex;flex-direction:column;gap:9px}
+footer button,#opslaan{min-height:48px;border-radius:13px;border:0;font:600 16px/1 inherit;padding:0 16px}
+.hoofd{background:var(--lime);color:var(--forest)}
+.licht{background:transparent;color:var(--cream);border:1px solid #ffffff38!important}
+#koppel{display:flex;flex-direction:column;gap:14px;width:min(320px,100%)}
+#sleutel{min-height:48px;border-radius:12px;border:1px solid #ffffff38;background:#ffffff10;color:var(--cream);font:16px inherit;padding:0 12px;width:100%}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){#golf i{transition:none}}
+</style>
+</head>
+<body>
+<header><strong data-t="title"></strong><span id="dot" class="dot"></span><span id="bereik" data-t="connecting"></span></header>
+<main>
+  <form id="koppel" hidden>
+    <div id="koppelstaat" class="staat" style="font-size:20px;font-weight:600" data-t="enterKey"></div>
+    <p class="sub" style="color:var(--soft);margin:0" data-t="whereKey"></p>
+    <input id="sleutel" autocomplete="off" autocapitalize="none" spellcheck="false" data-t-label="keyLabel">
+    <button id="opslaan" class="hoofd" type="submit" data-t="save"></button>
+  </form>
+  <div id="tijd" hidden>0:00</div>
+  <button id="knop" type="button" data-stand="klaar" data-t-label="record"></button>
+  <div id="golf" hidden></div>
+  <div id="staat" data-t="ready"></div>
+  <p id="sub"></p>
+</main>
+<footer>
+  <button id="opnieuw" class="hoofd" type="button" data-t="sendAgain" hidden></button>
+  <button id="weggooien" class="licht" type="button" data-t="discard" hidden></button>
+  <button id="annuleer" class="licht" type="button" data-t="cancel" hidden></button>
+</footer>
+<script src="/teksten.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

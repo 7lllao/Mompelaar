@@ -1,0 +1,5 @@
+{
+  "poort": 8780,
+  "max_deel_bytes": 524288,
+  "max_delen": 2880
+}

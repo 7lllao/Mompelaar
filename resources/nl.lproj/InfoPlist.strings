@@ -1,0 +1,2 @@
+/* The question macOS asks for the microphone. */
+"NSMicrophoneUsageDescription" = "Je stem lokaal opnemen en met je eigen Whisper omzetten naar tekst in de gekozen taal.";

@@ -1,0 +1,2 @@
+/* The question macOS asks for the microphone. English needs no Localizable.strings: the code holds the text. */
+"NSMicrophoneUsageDescription" = "Records your voice on this Mac and turns it into text with your own Whisper.";
